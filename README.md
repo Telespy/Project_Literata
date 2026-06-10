@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LITERATA — Frontend
 
-## Getting Started
+Plataforma que conecta **autores** (escrevem obras), **literatas** (lapidam textos:
+revisão, ortografia, formatação, diagramação) e **leitores** (descobrem obras).
 
-First, run the development server:
+Construído com **Next.js 16** (App Router + Turbopack), **React 19** e **Tailwind CSS v4**.
+A identidade visual usa as cores da bandeira do Brasil: **verde, amarelo, azul e branco**.
+
+> Projeto **somente frontend**. Não há backend/banco real: os dados são mockados
+> em memória (`src/lib/mock-data.ts`). Usuários cadastrados em tempo de execução
+> persistem até o servidor reiniciar.
+
+## Como rodar
+
+Pré-requisitos: **Node.js 20.9+** (testado em Node 24).
+
+Rodar estes comandos no terminal (para abrir terminal, utilize o comando ctrl + ')
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cd frontend
+npm install        # se ainda não tiver instalado as dependências
+npm run dev        # ambiente de desenvolvimento -> http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Build de produção:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+npm run start      # serve o build de produção
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Contas de demonstração
 
-## Learn More
+Use-as na tela de **Entrar** (`/auth/login`). Senha de todas: `Senha123`.
 
-To learn more about Next.js, take a look at the following resources:
+| Tipo     | E-mail                    |
+| -------- | ------------------------- |
+| Leitor   | `leitor@literata.com`   |
+| Autor    | `autor@literata.com`    |
+| Literata | `literata@literata.com` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Você também pode **criar uma conta nova** em `/auth/register` e escolher o papel
+(leitor, literata ou autor) — cada papel abre um painel diferente em `/dashboard`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Estrutura
 
-## Deploy on Vercel
+```
+src/
+  app/
+    page.tsx                 # Home (pública)
+    obras/                   # Lista + detalhe de obras (público)
+    literatas/               # Diretório + serviços + detalhe (público)
+    autores/                 # Diretório + detalhe de autores (público)
+    sobre/                   # Sobre (público)
+    auth/login | register/   # Autenticação (seleção de papel no cadastro)
+    dashboard/               # Painel protegido, conteúdo por papel
+    api/                     # Route Handlers (auth, obras, literatas, servicos, autores)
+  components/                # Header, Footer, cards e UI; dashboards/ por papel
+  context/AuthContext.tsx    # Sessão no cliente
+  lib/                       # types, mock-data, auth (hash/HMAC), session, format
+  proxy.ts                   # Proteção de rotas (antigo "middleware" do Next 16)
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Páginas públicas vs. protegidas
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Públicas** (sem login): home, `/obras`, `/obras/[id]`, `/literatas`,
+  `/literatas/[id]`, `/autores`, `/autores/[id]`, `/sobre`, login e cadastro.
+- **Protegidas**: `/dashboard` (exige sessão; `proxy.ts` redireciona para o login).
+
+## Segurança (nível demonstração)
+
+- Senhas com **hash scrypt + salt** (`node:crypto`), nunca em texto puro.
+- Sessão em **cookie httpOnly + SameSite=Lax**, com **token assinado via HMAC-SHA256**
+  (token adulterado é rejeitado).
+- **Validação** de entrada no cliente e no servidor (e-mail, senha, papel).
+- Login com **mensagem genérica** (não revela se o e-mail existe).
+- **Defesa em profundidade**: além do `proxy.ts`, o `/dashboard` revalida a sessão no servidor.
+- **Cabeçalhos de segurança** (CSP, X-Frame-Options, X-Content-Type-Options,
+  Referrer-Policy, Permissions-Policy) em `next.config.ts`.
+
+Em produção, o segredo da sessão deve vir de `LITERATA_SESSION_SECRET` e o
+armazenamento deve ser um backend/banco real.

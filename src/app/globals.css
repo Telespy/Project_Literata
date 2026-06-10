@@ -1,26 +1,76 @@
 @import "tailwindcss";
 
+/*
+  LITERATA — Design System
+  Paleta inspirada na bandeira do Brasil: verde, amarelo, azul e branco.
+*/
+@theme {
+  /* Marca / Bandeira do Brasil */
+  --color-brand-green: #009c3b;
+  --color-brand-green-dark: #00712b;
+  --color-brand-green-soft: #e6f6ec;
+  --color-brand-yellow: #ffdf00;
+  --color-brand-yellow-dark: #c9a200;
+  --color-brand-yellow-soft: #fff9d6;
+  --color-brand-blue: #002776;
+  --color-brand-blue-light: #1b3fa0;
+  --color-brand-blue-soft: #e7ecf7;
+
+  /* Superfícies */
+  --color-background: #ffffff;
+  --color-surface: #f7f8fa;
+  --color-surface-2: #eef1f5;
+  --color-foreground: #0d1b2a;
+  --color-muted: #f3f4f6;
+  --color-muted-foreground: #5b6573;
+  --color-border: #e3e7ec;
+
+  /* Tipografia */
+  --font-sans: var(--font-inter);
+  --font-serif: var(--font-playfair);
+}
+
 :root {
   --background: #ffffff;
-  --foreground: #171717;
+  --foreground: #0d1b2a;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  border-color: var(--color-border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/*
+  Tailwind CSS v4 removeu o `cursor: pointer` padrão de botões.
+  Restauramos para que botões e links de ação pareçam (e sejam) clicáveis.
+*/
+button:not(:disabled),
+[role="button"]:not(:disabled),
+label[for],
+summary {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--color-brand-green-soft);
+  color: var(--color-brand-green-dark);
+}
+
+a {
+  color: inherit;
+}
+
+/* Acessibilidade: foco visível consistente */
+:focus-visible {
+  outline: 2px solid var(--color-brand-blue);
+  outline-offset: 2px;
 }
